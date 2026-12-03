@@ -8,10 +8,19 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 
+@Epic("Pénalités")
 class GrilleTarifaireTest {
 
     @Test
+    @Feature("Configurer les tarifs de pénalité")
+    @Story("La grille officielle est chargée depuis le fichier de configuration")
+    @Severity(SeverityLevel.CRITICAL)
     void charge_la_grille_officielle_depuis_le_fichier_de_configuration() {
         GrilleTarifaire grille = GrilleTarifaire.charger();
 
@@ -21,6 +30,9 @@ class GrilleTarifaireTest {
     }
 
     @Test
+    @Feature("Configurer les tarifs de pénalité")
+    @Story("Le calcul refuse un tarif non défini pour le type de document")
+    @Severity(SeverityLevel.NORMAL)
     void refuse_de_calculer_un_tarif_non_defini() {
         GrilleTarifaire grille = new GrilleTarifaire(
                 Map.of(TypeDocument.LIVRE, new BigDecimal("0.20")), new BigDecimal("5.00"), 3);

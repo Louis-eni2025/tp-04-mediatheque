@@ -14,12 +14,18 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 
 /**
  * Nécessite une base PostgreSQL. Variables d'environnement :
  * MEDIATHEQUE_DB_URL, MEDIATHEQUE_DB_USER, MEDIATHEQUE_DB_PASSWORD.
  */
 @EnabledIfEnvironmentVariable(named = "MEDIATHEQUE_DB_URL", matches = ".+")
+@Epic("Emprunts")
 class EmpruntRepositoryJdbcIT {
 
     private EmpruntRepositoryJdbc repository;
@@ -37,6 +43,9 @@ class EmpruntRepositoryJdbcIT {
     }
 
     @Test
+    @Feature("Enregistrer les emprunts")
+    @Story("Un document enregistré devient indisponible")
+    @Severity(SeverityLevel.CRITICAL)
     void un_document_enregistre_devient_indisponible() {
         assertFalse(repository.estEmprunte("L-0001"));
 
@@ -46,6 +55,9 @@ class EmpruntRepositoryJdbcIT {
     }
 
     @Test
+    @Feature("Consulter les emprunts en cours")
+    @Story("Le dépôt compte les emprunts en cours par adhérent")
+    @Severity(SeverityLevel.NORMAL)
     void compte_les_emprunts_en_cours_d_un_adherent() {
         repository.enregistrer(empruntDe("L-0001"));
         repository.enregistrer(empruntDe("L-0002"));
@@ -55,6 +67,9 @@ class EmpruntRepositoryJdbcIT {
     }
 
     @Test
+    @Feature("Consulter les emprunts en cours")
+    @Story("Le dépôt identifie l'adhérent ayant emprunté un document")
+    @Severity(SeverityLevel.NORMAL)
     void sait_si_un_document_est_emprunte_par_un_adherent_donne() {
         repository.enregistrer(empruntDe("L-0001"));
 

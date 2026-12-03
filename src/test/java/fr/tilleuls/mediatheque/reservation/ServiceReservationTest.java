@@ -9,6 +9,11 @@ import fr.tilleuls.mediatheque.model.Emprunt;
 import fr.tilleuls.mediatheque.model.Reservation;
 import fr.tilleuls.mediatheque.model.StatutReservation;
 import fr.tilleuls.mediatheque.model.TypeDocument;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Epic("Réservations")
+@Feature("Réserver un document")
 class ServiceReservationTest {
 
     private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
@@ -50,6 +57,8 @@ class ServiceReservationTest {
 
     // R1
     @Test
+    @Story("R1 — Réserver un document actuellement emprunté")
+    @Severity(SeverityLevel.CRITICAL)
     void un_document_emprunte_peut_etre_reserve_et_la_reservation_est_en_attente() {
         Reservation reservation = serviceLe(MARDI_10_NOVEMBRE).reserver(petit, miserables);
 
@@ -60,6 +69,8 @@ class ServiceReservationTest {
 
     // R1
     @Test
+    @Story("R1 — Refuser la réservation d'un document disponible")
+    @Severity(SeverityLevel.CRITICAL)
     void un_document_disponible_en_rayon_ne_peut_pas_etre_reserve() {
         Document enRayon = livre("L-0099", "Le Comte de Monte-Cristo");
 
@@ -70,6 +81,8 @@ class ServiceReservationTest {
 
     // Zone floue n°1, décision du PO : refusé.
     @Test
+    @Story("Règle complémentaire — Refuser la réservation de son propre emprunt")
+    @Severity(SeverityLevel.NORMAL)
     void on_ne_peut_pas_reserver_un_document_qu_on_a_soi_meme_emprunte() {
         assertThrows(ReservationRefuseeException.class,
                 () -> serviceLe(MARDI_10_NOVEMBRE).reserver(dupont, miserables));
@@ -77,6 +90,8 @@ class ServiceReservationTest {
 
     // R2
     @Test
+    @Story("R2 — Refuser une deuxième réservation en cours du même document")
+    @Severity(SeverityLevel.CRITICAL)
     void on_ne_peut_pas_reserver_deux_fois_le_meme_document() {
         ServiceReservation service = serviceLe(MARDI_10_NOVEMBRE);
         service.reserver(petit, miserables);
@@ -86,6 +101,8 @@ class ServiceReservationTest {
 
     // R2 + zone floue n°2 : une réservation expirée n'est plus « en cours ».
     @Test
+    @Story("R2 — Autoriser une nouvelle réservation après expiration")
+    @Severity(SeverityLevel.NORMAL)
     void on_peut_reserver_a_nouveau_apres_une_reservation_expiree() {
         serviceLe(MARDI_10_NOVEMBRE).reserver(petit, miserables);
         serviceLe(JEUDI_19_NOVEMBRE).documentRendu(miserables);
@@ -99,6 +116,8 @@ class ServiceReservationTest {
 
     // R3
     @Test
+    @Story("R3 — Limiter un adulte à trois réservations en cours")
+    @Severity(SeverityLevel.CRITICAL)
     void un_adulte_peut_avoir_trois_reservations_en_cours_mais_pas_quatre() {
         ServiceReservation service = serviceLe(MARDI_10_NOVEMBRE);
         for (int i = 2; i <= 4; i++) {
@@ -111,6 +130,8 @@ class ServiceReservationTest {
 
     // R3
     @Test
+    @Story("R3 — Limiter un enfant à une réservation en cours")
+    @Severity(SeverityLevel.CRITICAL)
     void un_enfant_ne_peut_avoir_qu_une_reservation_en_cours() {
         ServiceReservation service = serviceLe(MARDI_10_NOVEMBRE);
         service.reserver(lea, miserables);
@@ -121,6 +142,8 @@ class ServiceReservationTest {
 
     // Zone floue n°2, décision du PO : une réservation disponible compte dans le quota.
     @Test
+    @Story("R3 — Compter une réservation disponible dans le quota")
+    @Severity(SeverityLevel.NORMAL)
     void une_reservation_disponible_compte_dans_le_quota() {
         serviceLe(MARDI_10_NOVEMBRE).reserver(petit, miserables);
         serviceLe(MARDI_10_NOVEMBRE).reserver(petit, documentEmprunteParDupont("L-0002"));
@@ -134,6 +157,8 @@ class ServiceReservationTest {
 
     // R4 + R5
     @Test
+    @Story("R4-R5 — Servir la réservation en attente la plus ancienne")
+    @Severity(SeverityLevel.CRITICAL)
     void au_retour_la_plus_ancienne_reservation_devient_disponible() {
         Reservation dePetit = serviceLe(MARDI_10_NOVEMBRE).reserver(petit, miserables);
         Reservation deLeroy = serviceLe(JEUDI_12_NOVEMBRE).reserver(leroy, miserables);
@@ -147,6 +172,8 @@ class ServiceReservationTest {
 
     // R6
     @Test
+    @Story("R6 — Calculer la date limite trois jours après le retour")
+    @Severity(SeverityLevel.NORMAL)
     void la_date_limite_de_retrait_est_le_jour_du_retour_plus_trois_jours() {
         serviceLe(MARDI_10_NOVEMBRE).reserver(petit, miserables);
 
@@ -157,6 +184,8 @@ class ServiceReservationTest {
 
     // R6
     @Test
+    @Story("R6 — Reporter au mardi une date limite tombant un dimanche")
+    @Severity(SeverityLevel.NORMAL)
     void une_date_limite_qui_tombe_un_dimanche_est_reportee_au_mardi() {
         serviceLe(MARDI_10_NOVEMBRE).reserver(petit, miserables);
 
@@ -167,6 +196,8 @@ class ServiceReservationTest {
 
     // R7 : la réservation d'un autre document ne doit pas être servie par erreur.
     @Test
+    @Story("R7 — Ne rien changer si le document rendu n'a pas de réservation")
+    @Severity(SeverityLevel.MINOR)
     void un_document_rendu_sans_reservation_ne_change_rien() {
         Reservation autreDocument = serviceLe(MARDI_10_NOVEMBRE).reserver(petit, documentEmprunteParDupont("L-0002"));
 
@@ -176,6 +207,8 @@ class ServiceReservationTest {
 
     // R8
     @Test
+    @Story("R8 — Garder la réservation disponible jusqu'à sa date limite incluse")
+    @Severity(SeverityLevel.NORMAL)
     void une_reservation_reste_valable_le_jour_de_sa_date_limite() {
         Reservation reservation = serviceLe(MARDI_10_NOVEMBRE).reserver(petit, miserables);
         serviceLe(JEUDI_19_NOVEMBRE).documentRendu(miserables);
@@ -188,6 +221,8 @@ class ServiceReservationTest {
 
     // R8
     @Test
+    @Story("R8 — Expirer la réservation le lendemain de sa date limite")
+    @Severity(SeverityLevel.CRITICAL)
     void une_reservation_non_retiree_expire_le_lendemain_de_sa_date_limite() {
         Reservation reservation = serviceLe(MARDI_10_NOVEMBRE).reserver(petit, miserables);
         serviceLe(JEUDI_19_NOVEMBRE).documentRendu(miserables);
@@ -200,6 +235,8 @@ class ServiceReservationTest {
 
     // R9 : l'exemple complet de la spec.
     @Test
+    @Story("R9 — Rendre disponible la réservation suivante après expiration")
+    @Severity(SeverityLevel.CRITICAL)
     void exemple_de_la_spec_la_reservation_suivante_prend_le_relais() {
         Reservation dePetit = serviceLe(MARDI_10_NOVEMBRE).reserver(petit, miserables);
         Reservation deLeroy = serviceLe(JEUDI_12_NOVEMBRE).reserver(leroy, miserables);

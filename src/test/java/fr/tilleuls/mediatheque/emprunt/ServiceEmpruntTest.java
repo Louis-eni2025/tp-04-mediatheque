@@ -13,7 +13,13 @@ import java.time.ZoneId;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 
+@Epic("Emprunts")
 class ServiceEmpruntTest {
 
     private final EmpruntRepository repository = new EmpruntRepositoryEnMemoire();
@@ -27,6 +33,9 @@ class ServiceEmpruntTest {
     private final Adherent adulte = new Adherent("A-0042", "Jeanne Martin", Categorie.ADULTE);
 
     @Test
+    @Feature("Emprunter un document")
+    @Story("Un livre est emprunté pour trois semaines")
+    @Severity(SeverityLevel.NORMAL)
     void un_livre_est_emprunte_pour_trois_semaines() {
         Emprunt emprunt = service.emprunter(adulte, livre("L-0001"));
 
@@ -34,6 +43,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Emprunter un document")
+    @Story("Une BD est empruntée pour deux semaines")
+    @Severity(SeverityLevel.NORMAL)
     void une_bd_est_empruntee_pour_deux_semaines() {
         Emprunt emprunt = service.emprunter(adulte, new Document("B-0001", "Astérix chez les Bretons", TypeDocument.BD));
 
@@ -41,6 +53,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Emprunter un document")
+    @Story("Un DVD est emprunté pour une semaine")
+    @Severity(SeverityLevel.NORMAL)
     void un_dvd_est_emprunte_pour_une_semaine() {
         Emprunt emprunt = service.emprunter(adulte, new Document("V-0001", "Le Voyage de Chihiro", TypeDocument.DVD));
 
@@ -48,6 +63,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Emprunter un document")
+    @Story("Un document déjà emprunté ne peut pas être emprunté à nouveau")
+    @Severity(SeverityLevel.CRITICAL)
     void un_document_deja_emprunte_est_refuse() {
         Adherent autre = new Adherent("A-0051", "Paul Durand", Categorie.ADULTE);
         service.emprunter(adulte, livre("L-0001"));
@@ -56,6 +74,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Respecter les quotas d'emprunt")
+    @Story("Un adulte ne peut pas dépasser cinq emprunts")
+    @Severity(SeverityLevel.CRITICAL)
     void un_adulte_ne_peut_pas_depasser_cinq_emprunts() {
         for (int i = 1; i <= 5; i++) {
             service.emprunter(adulte, livre("L-000" + i));
@@ -65,6 +86,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Respecter les quotas d'emprunt")
+    @Story("Le quota ne compte que les emprunts de l'adhérent concerné")
+    @Severity(SeverityLevel.CRITICAL)
     void le_quota_ne_compte_que_les_emprunts_de_l_adherent() {
         Adherent voisine = new Adherent("A-0099", "Paul Durand", Categorie.ADULTE);
         for (int i = 1; i <= 5; i++) {
@@ -77,6 +101,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Respecter les quotas d'emprunt")
+    @Story("Un étudiant peut emprunter jusqu'à huit documents")
+    @Severity(SeverityLevel.CRITICAL)
     void un_etudiant_peut_emprunter_jusqu_a_huit_documents() {
         Adherent etudiant = new Adherent("S-0310", "Nadia Benali", Categorie.ETUDIANT);
         for (int i = 1; i <= 8; i++) {
@@ -87,6 +114,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Respecter les quotas d'emprunt")
+    @Story("Un enfant ne peut pas dépasser trois emprunts")
+    @Severity(SeverityLevel.CRITICAL)
     void un_enfant_ne_peut_pas_depasser_trois_emprunts() {
         Adherent enfant = new Adherent("E-0007", "Léo Martin", Categorie.ENFANT);
         service.emprunter(enfant, livre("L-0201"));
@@ -99,6 +129,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Calculer la date de retour prévue")
+    @Story("Un retour prévu un dimanche est reporté au mardi")
+    @Severity(SeverityLevel.NORMAL)
     void un_retour_prevu_un_dimanche_est_reporte_au_mardi() {
         LocalDate dimanche = LocalDate.of(2026, 5, 10);
 
@@ -106,6 +139,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Calculer la date de retour prévue")
+    @Story("Un retour prévu un samedi n'est pas reporté")
+    @Severity(SeverityLevel.NORMAL)
     void un_retour_prevu_un_samedi_n_est_pas_reporte() {
         LocalDate samedi = LocalDate.of(2026, 5, 9);
 
@@ -113,6 +149,9 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    @Feature("Calculer la date de retour prévue")
+    @Story("Un retour qui tombe un lundi est reporté au mardi")
+    @Severity(SeverityLevel.NORMAL)
     void un_retour_qui_tomberait_un_lundi_est_reporte_au_mardi() {
         LocalDate lundi = LocalDate.of(2026, 11, 23);
         ServiceEmprunt serviceLeLundi = new ServiceEmprunt(repository, horlogeAu(lundi));
