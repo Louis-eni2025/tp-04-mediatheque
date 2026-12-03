@@ -275,7 +275,7 @@ jobs:
               exit 1
             fi
           done
-      - name: Installer Allure ${{ env.ALLURE_VERSION }}
+      - name: Install Allure ${{ env.ALLURE_VERSION }}
         run: |
           curl -fsSL -o allure.zip https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.zip
           unzip -q allure.zip
