@@ -252,6 +252,18 @@ jobs:
         with:
           name: allure-results
           path: allure-results
+      - name: Récupérer l'historique Allure précédent
+        uses: actions/cache/restore@v4
+        with:
+          path: allure-history
+          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            allure-history-${{ github.ref_name }}-
+      - name: Ajouter l'historique aux résultats
+        if: ${{ hashFiles('allure-history/**') != '' }}
+        run: |
+          mkdir -p allure-results/history
+          cp -R allure-history/. allure-results/history/
       - name: Configurer GitHub Pages
         id: pages
         uses: actions/configure-pages@v6
@@ -262,6 +274,12 @@ jobs:
           echo "$PWD/allure-${ALLURE_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Générer le rapport
         run: allure generate allure-results --clean --output allure-report
+      - name: Enregistrer l'historique Allure
+        if: ${{ !cancelled() && hashFiles('allure-report/history/**') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: allure-report/history
+          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: allure-report
