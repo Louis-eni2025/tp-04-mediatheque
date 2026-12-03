@@ -264,15 +264,20 @@ jobs:
 
           for file in history.json history-trend.json duration-trend.json retry-trend.json categories-trend.json; do
             status=$(curl --location --silent --show-error \
+              --retry 3 --retry-delay 2 --retry-connrefused \
               --output "allure-results/history/$file" \
               --write-out '%{http_code}' \
               "$base_url/history/$file")
 
             if [ "$status" = "404" ]; then
+              echo "Aucun fichier history/$file publié (premier rapport ou fichier absent)."
               rm -f "allure-results/history/$file"
             elif [ "$status" != "200" ]; then
               echo "Échec de récupération de history/$file (HTTP $status)" >&2
               exit 1
+            else
+              python3 -m json.tool "allure-results/history/$file" > /dev/null
+              echo "Historique récupéré : history/$file"
             fi
           done
       - name: Install Allure ${{ env.ALLURE_VERSION }}
