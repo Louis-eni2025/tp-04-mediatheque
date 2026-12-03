@@ -1,7 +1,7 @@
 # Médiathèque Les Tilleuls — gestion des emprunts
 
 Back-office de gestion des emprunts de la médiathèque : quotas par adhérent,
-dates de retour, pénalités de retard.
+dates de retour, pénalités de retard
 
 ## Installation
 
