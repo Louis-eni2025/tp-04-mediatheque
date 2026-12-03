@@ -10,12 +10,21 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 
+@Epic("Relances")
 class LettreRelanceTest {
 
     private final LettreRelance lettre = new LettreRelance();
 
     @Test
+    @Feature("Rédiger une lettre de relance")
+    @Story("La lettre reprend le nom, le titre et la date de retour prévue")
+    @Severity(SeverityLevel.NORMAL)
     void la_lettre_reprend_le_nom_le_titre_et_la_date_prevue() {
         Emprunt emprunt = new Emprunt(
                 new Adherent("A-0042", "Jeanne Martin", Categorie.ADULTE),
